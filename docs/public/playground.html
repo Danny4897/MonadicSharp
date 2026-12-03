@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Trace a real MonadicSharp Result pipeline with an interactive ASP.NET Core order-check simulation.">
+<title>MonadicSharp playground</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1420;--surface:#141f2f;--surface2:#101926;--ink:#f1f5fd;--sub:#b1bed2;--line:#36475f;--accent:#b6a4ff;--bright:#c0afff;--ok:#86e7bd;--warn:#ffd596;--bad:#ffabb2;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#251e48 0%,transparent 42%),var(--bg);color:var(--ink);font:1rem/1.58 system-ui,-apple-system,sans-serif}
+a{color:var(--bright);text-underline-offset:.2em}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,pre:focus-visible{outline:2px solid #e8deff;outline-offset:3px}
+.wrap{width:min(72rem,100% - 2rem);margin-inline:auto}.top{padding:1.05rem 0;border-bottom:1px solid var(--line);background:#0d1420c9}.nav{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}.brand{font-weight:760;text-decoration:none;color:var(--ink)}.links{display:flex;gap:1rem;flex-wrap:wrap;font-size:.88rem}
+main{padding:3rem 0 4rem}.hero{max-width:48rem;margin-bottom:1.9rem}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.11em;text-transform:uppercase;font-size:.75rem;margin:0 0 .45rem}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.05;letter-spacing:-.045em;margin:.2rem 0 1rem}h2{font-size:1.26rem;margin:0 0 .65rem}h3{font-size:.98rem;margin:.5rem 0 .35rem}.hero p:not(.eyebrow),.hint,.secondary{color:var(--sub)}
+.callout{font-size:.88rem;background:#202448;border:1px solid #524a83;border-radius:.7rem;padding:.7rem .85rem;color:#efeaff;margin-top:1.1rem}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem}.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:clamp(.85rem,3vw,1.35rem)}.examples{display:flex;gap:.45rem;flex-wrap:wrap;margin:.6rem 0 1.15rem}
+button,input{font:inherit}button{cursor:pointer;border:1px solid #506486;border-radius:.45rem;background:#202d42;color:var(--ink);min-height:44px;padding:.4rem .7rem}button:hover{background:#30425b}button[aria-pressed=true]{color:#150e2c;background:var(--bright);border-color:var(--bright);font-weight:700}.run{display:block;width:100%;margin-top:1rem;background:#c8baff;border-color:#c8baff;color:#170e30;font-weight:780}.run:hover{background:#dfd3ff}
+label{display:block;font-weight:700;margin:.65rem 0 .15rem}input{width:100%;min-height:44px;padding:.35rem .65rem;color:var(--ink);background:var(--surface2);border:1px solid #617490;border-radius:.45rem}.hint{margin:.35rem 0 0;font-size:.85rem}.inputs{display:grid;grid-template-columns:1fr .65fr;gap:.65rem;margin-top:.25rem}
+.status{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem}.badge{display:inline-block;font:700 .88rem/1.4 var(--mono);border:1px solid currentColor;border-radius:999px;padding:.18rem .62rem;margin:0}.good{color:var(--ok)}.warning{color:var(--warn)}.failed{color:var(--bad)}.secondary{font-size:.85rem;margin:.4rem 0}
+.trace{display:grid;list-style:none;padding:0;gap:.35rem;margin:.9rem 0}.trace li{display:flex;align-items:baseline;gap:.7rem;padding:.45rem .65rem;border:1px solid var(--line);border-radius:.5rem;justify-content:space-between}.trace span:last-child{text-align:right;font-size:.84rem}.trace code{font-size:.9rem;font-weight:700}.idle{color:var(--sub)}code,pre,textarea{font-family:var(--mono)}pre{background:var(--surface2);border:1px solid var(--line);margin:.4rem 0 0;padding:.8rem;border-radius:.65rem;overflow:auto;tab-size:4;font-size:.83rem;color:#e4e6f4}.snippet{margin-top:1rem}.snippet pre{max-height:24rem}.copyrow{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:.7rem 0}.instructions{color:var(--sub);margin:.4rem 0}.codehelp{overflow-wrap:anywhere}.noscript{margin:.8rem 0;border:1px solid var(--warn);padding:.6rem}.copyfallback{width:100%;min-height:8rem;background:var(--surface2);color:var(--ink);border:1px solid var(--line);margin:.5rem 0}
+@media (max-width:47rem){.lab{grid-template-columns:1fr}main{padding-top:2rem}}@media(max-width:23rem){.inputs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><nav class="wrap nav" aria-label="Primary"><a class="brand" href="./">MonadicSharp</a><div class="links"><a href="./">Documentation</a><a href="https://github.com/Danny4897/MonadicSharp">GitHub</a></div></nav></header>
+<main class="wrap">
+<header class="hero"><p class="eyebrow">MonadicSharp 1.6.0</p><h1>Trace a result pipeline</h1><p>Change an order request and watch what happens when validation, inventory lookup, or stock checking fails. Then see how an ASP.NET Core endpoint turns the result into an HTTP response.</p><p class="callout"><strong>Browser simulation.</strong> This page mirrors the fixed C# example below. It does not execute C#, make requests, or change any order.</p></header>
+<noscript><p class="noscript">Enable JavaScript to run the simulation. The executable ASP.NET Core example is available below even without JavaScript.</p></noscript>
+<section class="lab" aria-label="Interactive order pipeline">
+<div class="panel">
+<h2 id="request">Request</h2>
+<p class="hint">Pick an example to run it, or change the values yourself.</p>
+<div class="examples" role="group" aria-label="Example requests">
+<button type="button" class="preset" data-sku="MS-42" data-quantity="2" aria-pressed="true">200 Success</button>
+<button type="button" class="preset" data-sku="MS-42" data-quantity="0" aria-pressed="false">400 Invalid</button>
+<button type="button" class="preset" data-sku="UNKNOWN" data-quantity="1" aria-pressed="false">404 Missing</button>
+<button type="button" class="preset" data-sku="MS-42" data-quantity="6" aria-pressed="false">409 Conflict</button>
+</div>
+<form id="request-form" novalidate>
+<div class="inputs"><div><label for="sku">Product SKU</label><input id="sku" name="sku" value="MS-42" maxlength="64" autocomplete="off" spellcheck="false" aria-describedby="stock-hint"></div><div><label for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" step="1" value="2" inputmode="numeric" aria-describedby="stock-hint"></div></div>
+<p class="hint" id="stock-hint">Only <code>MS-42</code> exists, with 5 units. SKU matching is case sensitive.</p>
+<button type="submit" class="run">Run pipeline</button>
+</form>
+</div>
+<div class="panel">
+<h2>Result</h2>
+<div id="status-live" class="status" role="status" aria-atomic="true"><span id="http-status" class="badge good">200 OK</span><span id="result-kind">Success</span></div>
+<p id="explanation" class="secondary">All checks passed. <code>Match</code> selected the success response.</p>
+<ol id="trace" class="trace" aria-label="Pipeline steps"><li><code>Validate</code><span class="good">Passed</span></li><li><code>FindStock</code><span class="good">Passed</span></li><li><code>CheckStock</code><span class="good">Passed</span></li></ol>
+<h3>Simulated response body</h3>
+<pre tabindex="0" aria-label="Simulated JSON response"><code id="response">{
+  "productSku": "MS-42",
+  "quantity": 2
+}</code></pre>
+</div>
+</section>
+<section class="panel snippet" aria-labelledby="csharp">
+<h2 id="csharp">Run the C# example locally</h2>
+<p class="instructions">With the .NET 11 SDK, run the commands below, replace <code>Program.cs</code> with the example, and send a <code>POST</code> to <code>/orders/check</code>. The endpoint checks inventory but does not reserve stock.</p>
+<pre tabindex="0" aria-label="Terminal commands"><code>dotnet new web -n MonadicPlayground -f net11.0
+cd MonadicPlayground
+dotnet add package MonadicSharp --version 1.6.0
+# Replace Program.cs with the C# below, then:
+dotnet run --no-launch-profile --urls http://localhost:5055
+# In another terminal:
+curl -H 'Content-Type: application/json' -d '{"productSku":"MS-42","quantity":6}' http://localhost:5055/orders/check</code></pre>
+<div class="copyrow"><button id="copy" type="button" hidden>Copy Program.cs</button><span id="copy-status" class="secondary" role="status"></span></div>
+<textarea id="copy-fallback" class="copyfallback" aria-label="Select and copy the C# code" readonly hidden></textarea>
+<pre tabindex="0" aria-label="ASP.NET Core Program.cs"><code id="source">using MonadicSharp;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapPost("/orders/check", (OrderRequest input) =&gt;
+    Validate(input)
+        .Bind(FindStock)
+        .Bind(CheckStock)
+        .Match&lt;IResult&gt;(
+            receipt =&gt; Results.Ok(receipt),
+            error =&gt;
+            {
+                var response = new { code = error.Code, message = error.Message };
+                return error.Type switch
+                {
+                    ErrorType.Validation =&gt; Results.BadRequest(response),
+                    ErrorType.NotFound =&gt; Results.NotFound(response),
+                    ErrorType.Conflict =&gt; Results.Conflict(response),
+                    _ =&gt; Results.Problem()
+                };
+            }));
+
+app.Run();
+
+static Result&lt;OrderRequest&gt; Validate(OrderRequest input)
+{
+    if (string.IsNullOrWhiteSpace(input.ProductSku))
+        return Result.Failure&lt;OrderRequest&gt;(
+            Error.Validation("A product SKU is required.", "productSku"));
+    if (input.Quantity is null or &lt; 1)
+        return Result.Failure&lt;OrderRequest&gt;(
+            Error.Validation("Quantity must be a positive whole number.", "quantity"));
+    return Result.Success(new OrderRequest(input.ProductSku.Trim(), input.Quantity));
+}
+
+static Result&lt;Stock&gt; FindStock(OrderRequest input) =&gt;
+    input.ProductSku == "MS-42"
+        ? Result.Success(new Stock(input, 5))
+        : Result.Failure&lt;Stock&gt;(Error.NotFound("Product", input.ProductSku));
+
+static Result&lt;Receipt&gt; CheckStock(Stock stock)
+{
+    var quantity = stock.Request.Quantity.GetValueOrDefault();
+    return quantity &gt; stock.Available
+        ? Result.Failure&lt;Receipt&gt;(Error.Conflict("Only 5 units are available."))
+        : Result.Success(new Receipt(stock.Request.ProductSku!, quantity));
+}
+
+record OrderRequest(string? ProductSku, int? Quantity);
+record Stock(OrderRequest Request, int Available);
+record Receipt(string ProductSku, int Quantity);</code></pre>
+<p class="hint codehelp">The form rejects values that cannot fit a C# <code>int</code>. ASP.NET Core separately rejects malformed JSON before invoking the endpoint.</p>
+</section>
+</main>
+<script>
+'use strict';
+const form=document.getElementById('request-form');
+const sku=document.getElementById('sku');
+const quantity=document.getElementById('quantity');
+const buttons=[...document.querySelectorAll('.preset')];
+const steps=['Validate','FindStock','CheckStock'];
+function checkOrder(productSku,raw){
+  if(!productSku) return {http:400,label:'Bad Request',type:'Validation',key:'VALIDATION_ERROR',message:'A product SKU is required.',step:0};
+  const n=Number(raw);
+  if(!raw.trim() || !Number.isInteger(n) || n<1 || n>2147483647)
+    return {http:400,label:'Bad Request',type:'Validation',key:'VALIDATION_ERROR',message:'Quantity must be a positive whole number.',step:0};
+  if(productSku!=='MS-42') return {http:404,label:'Not Found',type:'NotFound',key:'NOT_FOUND',message:'Product not found',step:1};
+  if(n>5) return {http:409,label:'Conflict',type:'Conflict',key:'CONFLICT',message:'Only 5 units are available.',step:2};
+  return {http:200,label:'OK',type:'Success',body:{productSku,quantity:n},step:-1};
+}
+function syncExamples(){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sku===sku.value&&b.dataset.quantity===quantity.value)));
+}
+function run(){
+  const result=checkOrder(sku.value.trim(),quantity.value);
+  const badge=document.getElementById('http-status');
+  badge.textContent=result.http+' '+result.label;
+  badge.className='badge '+(result.step===-1?'good':result.http===409?'warning':'failed');
+  document.getElementById('result-kind').textContent=result.step===-1?'Success':'Failure: '+result.type;
+  document.getElementById('explanation').textContent=result.step===-1
+    ? 'All checks passed. Match selected the success response.'
+    : steps[result.step]+' returned a failure. Match mapped the error to HTTP '+result.http+'.';
+  document.getElementById('response').textContent=JSON.stringify(result.body||{code:result.key,message:result.message},null,2);
+  const trace=document.getElementById('trace');
+  trace.replaceChildren(...steps.map((label,i)=>{
+    const row=document.createElement('li');
+    const name=document.createElement('code');name.textContent=label;
+    const state=document.createElement('span');
+    const passed=result.step===-1||i<result.step;
+    state.textContent=passed?'Passed':i===result.step?'Failed':'Skipped';
+    state.className=passed?'good':i===result.step?'failed':'idle';
+    row.append(name,state);return row;
+  }));
+  syncExamples();
+}
+form.addEventListener('submit',e=>{e.preventDefault();run()});
+form.addEventListener('input',syncExamples);
+buttons.forEach(b=>b.addEventListener('click',()=>{sku.value=b.dataset.sku;quantity.value=b.dataset.quantity;run()}));
+const copy=document.getElementById('copy'),copyStatus=document.getElementById('copy-status'),fallback=document.getElementById('copy-fallback');
+copy.hidden=false;
+copy.addEventListener('click',async()=>{
+  const text=document.getElementById('source').textContent;
+  try{
+    await navigator.clipboard.writeText(text);
+    fallback.hidden=true;
+    copyStatus.textContent='Program.cs copied.';
+  }catch{
+    fallback.value=text;fallback.hidden=false;fallback.focus();fallback.select();
+    copyStatus.textContent='Code selected. Use your device’s Copy command.';
+  }
+});
+</script>
+</body>
+</html>

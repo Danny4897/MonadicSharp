@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Search source-checked MonadicSharp examples and API answers.">
+<meta name="color-scheme" content="dark">
+<title>Ask the docs | MonadicSharp</title>
+<style>
+:root{color-scheme:dark;--bg:#0e101a;--panel:#161928;--line:#303449;--text:#f0f3ff;--muted:#aeb7d1;--accent:#c4b5fd;--mint:#9aefbd;--focus:#bc9cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#221a3e,transparent 58rem),var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}a:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+nav,main,footer{width:min(100% - 2rem,56rem);margin-inline:auto}nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45rem 1rem;padding:1.05rem 0;border-bottom:1px solid var(--line)}nav a{font-size:.92rem}nav .wordmark{font-weight:730;text-decoration:none;color:var(--text)}nav div{display:flex;flex-wrap:wrap;gap:1rem}
+main{padding:clamp(2rem,6vw,4.2rem) 0 2rem}.eyebrow{font-size:.8rem;color:var(--mint);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin:0 0 .45rem}
+h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1.05;letter-spacing:-.06em;margin:.2rem 0 1rem}h2{font-size:1.32rem;line-height:1.25;margin:.6rem 0}.lead{font-size:clamp(1rem,3vw,1.18rem);max-width:48rem;color:var(--muted);margin:0 0 1.65rem}
+form,article,.empty,noscript div{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1.15rem clamp(1rem,4vw,1.5rem)}label{display:block;font-weight:700;margin-bottom:.5rem}textarea{width:100%;min-height:5rem;resize:vertical;font:inherit;line-height:1.45;border:1px solid var(--line);background:#101322;color:var(--text);padding:.85rem 1rem;border-radius:.65rem}
+.controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}.controls button,.suggest button{cursor:pointer;font:inherit;font-weight:650;border-radius:.5rem;border:1px solid transparent;padding:.42rem .75rem}.ask{background:var(--accent);color:#19122a}.reset,.suggest button{background:transparent;color:var(--muted);border:1px solid var(--line)!important}.reset:hover,.suggest button:hover{color:var(--text);border-color:var(--accent)!important}
+p.hint,.method,.source{font-size:.86rem;color:var(--muted)}p.hint{margin:.5rem 0 0}.suggest{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.1rem 0 0}.suggest button{font-size:.87rem}
+#status{min-height:1.6em;margin:1.1rem 0 .55rem;color:var(--muted)}#answers{display:grid;gap:.85rem}article{scroll-margin-block:1rem}article p{margin:.6rem 0}.tag{color:var(--mint);font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+pre{margin:.9rem 0;border-radius:.55rem;border:1px solid var(--line);padding:.7rem 1rem;overflow:auto;background:#0e111e;line-height:1.5}code{font: .85rem ui-monospace,SFMono-Regular,Consolas,monospace}.source a{margin-right:1rem}.empty{color:var(--muted)}
+details{margin-top:1.4rem;border-top:1px solid var(--line);padding-top:.8rem}summary{cursor:pointer;color:var(--accent)}footer{padding:1rem 0 1.4rem;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><a class="wordmark" href="./">MonadicSharp</a><div><a href="./getting-started">Documentation</a><a href="./playground.html">Playground</a><a href="https://github.com/Danny4897/MonadicSharp">GitHub</a></div></nav>
+<main>
+<header><p class="eyebrow">MonadicSharp developer guide</p><h1>Ask the docs</h1><p class="lead">Ask a question about Result, Option, recovery, or the ecosystem. Get a prepared answer, a C# example where relevant, and the links to check it.</p></header>
+<form id="ask-form" role="search">
+<label for="question">What are you building?</label>
+<textarea id="question" name="question" rows="2" maxlength="400" placeholder="How can I chain two operations that might fail?" aria-describedby="hint"></textarea>
+<div class="controls"><button type="submit" class="ask">Find answers</button><button type="reset" class="reset">Clear</button></div>
+<p class="hint" id="hint">Search is local to this page. No prompts are sent to a service. English answers; common Italian search terms also work.</p>
+</form>
+<div class="suggest" aria-label="Try a question" id="suggest"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="answers" aria-label="Answers"></section>
+<noscript><div>Enable JavaScript for local search, or open the <a href="./getting-started">getting-started guide</a>, <a href="./core/result">Result documentation</a>, or <a href="https://context7.com/danny4897/monadicsharp">Context7 index</a> directly.</div></noscript>
+<details><summary>How are answers sourced?</summary><p class="method">This page ranks a fixed set of answers in your browser. Selected topics were researched with Context7 when this page was prepared, then checked against the library source. The linked implementation takes precedence when an indexed example disagrees. There is no live Context7 query, language model, API key, or generated answer on this page.</p></details>
+</main>
+<footer>MonadicSharp · Documentation FAQ</footer>
+<script>
+'use strict';
+const core = 'https://github.com/Danny4897/MonadicSharp/blob/v1.6.0/';
+const ai = 'https://github.com/Danny4897/MonadicSharp.AI/blob/main/';
+const recovery = 'https://github.com/Danny4897/MonadicSharp.Recovery/blob/main/';
+const ctx = 'https://context7.com/danny4897/';
+const source = (label,url) => ({label,url});
+const faq = [
+{id:'map-bind', topic:'Core', title:'When should I use Map or Bind?',
+ keys:'map bind chain chaining railway compose composition next step infallible fallible flatten operations concatenate concatenare concateno trasformare trasformo fallire pipeline',
+ phrases:['might fail','can fail','two operations','map vs bind','map or bind','concatenare due operazioni'],
+ body:'Use Map if the next step returns a plain value. Use Bind if it returns another Result. Both route an existing failure forward without calling the supplied function, so later operations run only on success.',
+ code:'Result<string> label = Result.Success(42).Map(n => "Value: " + n);\nResult<int> validated = Result.Success(42).Bind(n => n > 0\n    ? Result.Success(n)\n    : Result.Failure<int>(Error.Validation("Expected a positive value")));',
+ refs:[source('Core implementation',core+'Result.cs'),source('Context7 index',ctx+'monadicsharp')]},
+{id:'match', topic:'Core', title:'How do I handle a success or failure?',
+ keys:'match unwrap success failure branches both handle http endpoint boundary exception risultato successo fallimento errore gestire risposte',
+ phrases:['handle both','success or failure','both branches','gestire un errore'],
+ body:'Use Match to handle both outcomes at the application boundary. Provide one function for success and one for the Error. The value-returning overload requires both functions to return the same output type; there is also an overload for side effects.',
+ code:'string message = result.Match(\n    onSuccess: value => $"Saved: {value}",\n    onFailure: error => $"Not saved: {error.Message}");',
+ refs:[source('Core implementation',core+'Result.cs'),source('Context7 index',ctx+'monadicsharp')]},
+{id:'cases', topic:'C# 15', title:'Can I use a switch instead of Match?',
+ keys:'tocases case cases exhaustive exhaustiveness switch closed union optioncase resultcase eithercase gerarchia esaustivo pattern c#15',
+ phrases:['c# 15','missing case','closed hierarchy','pattern matching'],
+ body:'On the .NET 11 target, the ToCases adapter exposes case types to the C# 15 compiler. Result uses a closed hierarchy; Option and Either expose union cases. Existing Match, Map, and Bind remain available, including on earlier targets.',
+ code:'string label = result.ToCases() switch\n{\n    ResultCase<int>.Success hit => hit.Value.ToString(),\n    ResultCase<int>.Failure miss => miss.Error?.Message ?? "Failure"\n};',
+ refs:[source('Core 1.6.0 release', 'https://github.com/Danny4897/MonadicSharp/releases/tag/v1.6.0'),source('ResultCase source',core+'Patterns/ResultCase.cs')]},
+{id:'option', topic:'Core', title:'When do I use Option instead of Result?',
+ keys:'option some none from nullable missing optional absence value null maybe assente opzionale mancante',
+ phrases:['option instead of result','optional value','missing value','valore opzionale','valore mancante'],
+ body:'Use Option to represent a value that may be absent, when absence needs no explanation. Use Result if the caller needs an Error that explains why an operation failed.',
+ code:'var option = Option<string>.From(maybeName);\nstring name = option.Match(\n    onSome: value => value,\n    onNone: () => "(unknown)");',
+ refs:[source('Option implementation',core+'Option.cs')]},
+{id:'either', topic:'Core', title:'What does Either represent?',
+ keys:'either left right alternatives two type sinistra destra alternative alternative types',
+ phrases:['left or right','two alternatives','two types','due alternative'],
+ body:'Either<TLeft, TRight> holds one of two typed alternatives. Left and Right keep their meaning as part of your domain design; neither side is inherently a failure. Use Result when the failure side should specifically carry a MonadicSharp Error.',
+ code:'var response = Either<string, int>.FromRight(42);\nvar text = response.Match(left => left, right => right.ToString());',
+ refs:[source('Either implementation',core+'Either.cs')]},
+{id:'sequence', topic:'Collections', title:'How do I collect errors from several results?',
+ keys:'sequence traverse partition combine errors aggregate collection batch validation lista collezione aggregare errori',
+ phrases:['collect all errors','collect errors','several results','batch validation','piu errori'],
+ body:'Sequence turns an IEnumerable<Result<T>> into one Result of a collection. If any entries fail, it combines their errors; it does not discard later failures. Use Partition instead if you need to keep successful values and failures in separate collections.',
+ code:'using MonadicSharp.Extensions;\n\nvar combined = results.Sequence();\nvar (successes, errors) = results.Partition();',
+ refs:[source('Collection implementation',core+'Extensions/FunctionalExtensions.cs')]},
+{id:'try', topic:'Core integration', title:'How can I wrap exceptions without swallowing cancellation?',
+ keys:'try execute executeasync cancel cancellation cancellationtoken exceptions token annullare cancellazione eccezioni convert',
+ phrases:['wrap exceptions','without swallowing','caller cancellation','cancellation token'],
+ body:'For synchronous throwing code, Try.Execute converts exceptions to a failed Result. Since Core 1.6.0, use the ExecuteAsync overload that takes a CancellationToken and a token-aware delegate to preserve caller cancellation while wrapping other exceptions.',
+ code:'var result = await Try.ExecuteAsync(\n    token => httpClient.GetStringAsync(url, token),\n    cancellationToken);',
+ refs:[source('Try implementation',core+'Try.cs')]},
+{id:'install', topic:'Setup', title:'How do I install Core and which .NET versions work?',
+ keys:'install installation package nuget add net8 net10 net11 net runtime sdk version versions support compatibile compatibilita installare installazione versione',
+ phrases:['dotnet add package','install core','net 11','net 10','net 8','supported runtimes','versioni'],
+ body:'Install the MonadicSharp Core package. Core 1.6.0 includes net8.0, net10.0, and net11.0 assemblies. Exhaustive ToCases adapters are available only in the net11.0 build. Extensions have independent packages and release versions.',
+ code:'dotnet add package MonadicSharp --version 1.6.0',
+ refs:[source('Core on NuGet', 'https://www.nuget.org/packages/MonadicSharp/1.6.0'),source('Core project targets',core+'MonadicSharp.csproj')]},
+{id:'retry', topic:'MonadicSharp.AI', title:'How do I retry a rate-limited or timed-out LLM call?',
+ keys:'ai retry retryresult withretry bindwithretry aierror ratelimit timeout llm transient backoff jitter retries riprovare tentativo ritentare limite transitorio',
+ phrases:['llm retry','rate limit','rate-limited','model timeout','retry a call','retry transient'],
+ body:'Use the function overload of WithRetry so the library can invoke the operation again on each attempt. It retries the designated retriable AI error codes, stops on terminal errors, and returns a RetryResult that carries the final result and attempt count. Wrapping a task that was already started does not create a fresh request.',
+ code:'Func<Task<Result<string>>> send = () => client.CompleteAsync(prompt);\nvar retry = await send.WithRetry(maxAttempts: 3);\nvar finalResult = retry.Result;',
+ refs:[source('Retry implementation',ai+'src/MonadicSharp.AI/Extensions/AiPipelineExtensions.cs'),source('Context7 index',ctx+'monadicsharp.ai')]},
+{id:'rescue', topic:'MonadicSharp.Recovery', title:'How do I try a fallback when a Result fails?',
+ keys:'rescue rescueasync recovery fallback original error recover cached cache secondary recupero ripiego alternativa originale',
+ phrases:['try a fallback','original error','fallback when','single recovery','errore originale'],
+ body:'Use RescueAsync for one recovery attempt, gated by an error predicate. If the original result succeeds or the predicate rejects the error, it passes through. If the fallback also fails, the current implementation returns the original error.',
+ code:'var result = await LoadFromPrimary(id).RescueAsync(\n    when: ErrorPredicates.HasAnyCode("TIMEOUT"),\n    recovery: _ => LoadFromCache(id));',
+ refs:[source('Recovery implementation',recovery+'src/MonadicSharp.Recovery/ResultRescueExtensions.cs'),source('Context7 index',ctx+'monadicsharp.recovery')]},
+{id:'fix-branch', topic:'MonadicSharp.Recovery', title:'How can I run a bounded recovery branch?',
+ keys:'startfixbranchasync fixbranch repair recovery maximum attempts bounded escalation multiple original provenance riparazione tentativi escalation',
+ phrases:['recovery branch','fix branch','multiple recovery','several recovery','bounded recovery','piu tentativi'],
+ body:'Use StartFixBranchAsync when recovery may need several attempts. Its delegate receives the original Error and a one-based attempt number. You can set a delay between attempts. If none succeeds, the implementation returns the original error.',
+ code:'var result = await FetchAsync(id).StartFixBranchAsync(\n    when: ErrorPredicates.HasAnyCode("TIMEOUT"),\n    recovery: (error, attempt) => RepairAsync(id, attempt),\n    maxAttempts: 3, delayBetweenAttempts: TimeSpan.FromSeconds(1));',
+ refs:[source('Recovery implementation',recovery+'src/MonadicSharp.Recovery/ResultRescueExtensions.cs'),source('Context7 index',ctx+'monadicsharp.recovery')]},
+{id:'azure-functions', topic:'MonadicSharp.Azure', title:'How do I return a Result from an Azure Function?',
+ keys:'azure functions isolated worker tohttpresponseasync httpresponse result http status response function funzione risposte azurefunctions',
+ phrases:['azure function','azure functions','isolated worker','azure http response'],
+ body:'In the isolated worker, pass the HttpRequestData to ToHttpResponseAsync on your Result or Task<Result<T>>. Success writes a response with the selected success status, and a failure becomes a structured response with the mapped HTTP status.',
+ code:'return await FetchAsync(id).ToHttpResponseAsync(request);',
+ refs:[source('Azure Functions implementation','https://github.com/Danny4897/MonadicSharp.Azure/blob/master/src/MonadicSharp.Azure.Functions/HttpResponseDataExtensions.cs')]}
+];
+const stop = new Set(('how what when why which where can i do an a the and or to of it in is on for my we used use using should want with from into then if but result monadicsharp does will would you mi si come cosa quando dove perché che il lo la le di da un una per con posso voglio usare uso').split(' '));
+function normalize(s){return String(s).replace(/([a-z0-9])([A-Z])/g,'$1 $2').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9+#]+/g,' ').trim()}
+function tokens(s){return new Set(normalize(s).split(/\s+/).filter(w=>w&&!stop.has(w)))}
+function lookup(input){
+ const q=normalize(input), qs=tokens(q);
+ const includesPhrase=(p)=>(' '+q+' ').includes(' '+normalize(p)+' ');
+ if(!qs.size) return [];
+ const exactPayload=String(input).trim().toLowerCase();
+ const ranked=faq.map(row=>{
+   const title=tokens(row.title), keys=tokens(row.keys), body=tokens(row.body);
+   let score=row.phrases.reduce((n,p)=>n+(includesPhrase(p)?10:0),0), strong=score>0;
+   // Detect exact API names before tokenization splits camel case. For the
+   // plain word "error" use ranked retrieval, not an exact match.
+   const api=row.keys.split(' ').filter(k=>k.length>6&&/(async|retry|cases|sequence|partition)$/.test(k));
+   for(const a of api){if(exactPayload.includes(a)){score+=11;strong=true}}
+   for(const t of qs){if(keys.has(t)){score+=5;strong=true}if(title.has(t)){score+=3;strong=true}if(body.has(t))score+=.4}
+   return {row,score,strong}
+ }).filter(r=>r.strong&&r.score>=5).sort((a,b)=>b.score-a.score);
+ return ranked.filter((r,i)=>i===0||r.score>=Math.max(7,ranked[0].score*.5)).slice(0,3).map(r=>r.row);
+}
+function init(doc){
+ const question=doc.getElementById('question'), form=doc.getElementById('ask-form'), answers=doc.getElementById('answers'), status=doc.getElementById('status'), suggest=doc.getElementById('suggest');
+ const node=(name,text,cls)=>{const el=doc.createElement(name);if(text) el.textContent=text;if(cls) el.className=cls;return el};
+ function draw(topic){const article=node('article');article.append(node('span',topic.topic,'tag'),node('h2',topic.title),node('p',topic.body));if(topic.code){const pre=node('pre');pre.tabIndex=0;pre.append(node('code',topic.code));article.append(pre)}const refs=node('p','Sources: ','source');for(const {label,url} of topic.refs){const link=node('a',label);link.href=url;refs.append(link)}article.append(refs);answers.append(article)}
+ function show(){
+  const q=question.value.trim();
+  answers.replaceChildren();
+  if(!q){status.textContent='Try a suggested question or type your own.';return}
+  const found=lookup(q);
+  if(!found.length){status.textContent='No close match in this FAQ.';const fallback=node('div','Try an API name or open the full documentation. ','empty');const docs=node('a','Browse the docs');docs.href='./getting-started';const index=node('a','Search the Context7 index');index.href=ctx+'monadicsharp';fallback.append(docs,doc.createTextNode(' · '),index);answers.append(fallback);return}
+  status.textContent=found.length===1?'1 matching answer.':found.length+' matching answers. Most relevant first.';
+  found.forEach(draw);
+ }
+ const suggestions=['When should I use Map or Bind?','Can I use a switch instead of Match?','How do I retry a rate-limited LLM call?','How do I try a fallback when a Result fails?'];
+ for(const text of suggestions){const button=node('button',text);button.type='button';button.addEventListener('click',()=>{question.value=text;show()});suggest.append(button)}
+ form.addEventListener('submit',e=>{e.preventDefault();show()});
+ form.addEventListener('reset',e=>{e.preventDefault();question.value='';show();question.focus()});
+ question.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();show()}});
+ status.textContent='Try a suggested question or type your own.';
+}
+if(typeof document!=='undefined')init(document);
+</script>
+</body>
+</html>
