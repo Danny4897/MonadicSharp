@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "MonadicSharp"
   text: "Railway-Oriented Programming"
-  tagline: "Replace exception-driven control flow with composable, explicit error handling — zero dependencies, pure .NET."
+  tagline: "Compose fallible operations with explicit errors. MonadicSharp 1.6.0 targets .NET 8, 10, and 11."
   image:
     src: /logo.svg
     alt: MonadicSharp
@@ -15,6 +15,12 @@ hero:
     - theme: alt
       text: Core Types
       link: /core/result
+    - theme: alt
+      text: Try the Playground
+      link: https://danny4897.github.io/MonadicSharp/playground.html
+    - theme: alt
+      text: Browse the FAQ
+      link: https://danny4897.github.io/MonadicSharp/ask.html
     - theme: alt
       text: GitHub
       link: https://github.com/Danny4897/MonadicSharp
@@ -27,7 +33,7 @@ features:
     linkText: Learn more
   - icon: ❓
     title: Option<T>
-    details: Value or nothing — NullReferenceException gone from the type system. Explicit absence encoded in the type. Map, Bind, GetValueOrDefault.
+    details: Express absence explicitly at an API boundary. Compose optional values with Map and Bind, or supply a fallback with GetValueOrDefault.
     link: /core/option
     linkText: Learn more
   - icon: 🔴
@@ -41,11 +47,11 @@ features:
     link: /pipelines
     linkText: Learn more
   - icon: 📦
-    title: Zero Dependencies
-    details: One package, no transitive dependency hell. No Reactive, no LanguageExt. Adopt incrementally — one method at a time, in any existing codebase.
+    title: Incremental Adoption
+    details: Add the Core package one boundary at a time, without LanguageExt. EF Core dependencies follow the target framework.
   - icon: 🤖
     title: AI Code Assistants
-    details: Ship .cursorrules and copilot-instructions.md. Copilot, Cursor, and Claude generate MonadicSharp-first code automatically from day one.
+    details: Use repository instructions and indexed documentation to give coding assistants concrete MonadicSharp conventions and API examples.
     link: /templates
     linkText: Setup guide
 ---
@@ -57,7 +63,32 @@ features:
   <a href="https://www.nuget.org/packages/MonadicSharp/" target="_blank"><img src="https://img.shields.io/nuget/dt/MonadicSharp.svg" alt="NuGet Downloads" /></a>
   <a href="https://github.com/Danny4897/MonadicSharp/actions/workflows/ci.yml" target="_blank"><img src="https://github.com/Danny4897/MonadicSharp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License" />
-  <img src="https://img.shields.io/badge/.NET-8.0-purple.svg" alt=".NET 8" />
+  <img src="https://img.shields.io/badge/.NET-8%20%7C%2010%20%7C%2011-purple.svg" alt=".NET 8, 10, and 11" />
+</div>
+
+## What's new in 1.6.0
+
+[NuGet package](https://www.nuget.org/packages/MonadicSharp/1.6.0) · [GitHub release](https://github.com/Danny4897/MonadicSharp/releases/tag/v1.6.0) · [Before and after](https://github.com/Danny4897/MonadicSharp/blob/main/README.md#whats-new-in-160)
+
+- **Three targets:** Core targets `net8.0`, `net10.0`, and `net11.0`. EF Core dependencies follow the target. Companion packages have their own versions and targets.
+- **Opt-in C# 15 matching (.NET 11):** `ToCases()` adapts `Result<T>` to a closed hierarchy and `Option<T>` / `Either<TLeft, TRight>` to native unions. When switching over a native union, include a `null` arm for its uninitialized default. Existing pipelines can keep using `Match`, `Bind`, and `Map` on all three targets.
+- **Cancellation:** The new token-aware `Try.ExecuteAsync` overload forwards the caller's token and preserves caller-requested cancellation. Other callback exceptions still become failed results. Existing overloads are unchanged.
+
+```bash
+dotnet add package MonadicSharp --version 1.6.0
+```
+
+## Explore MonadicSharp
+
+<div class="ecosystem-grid">
+  <a class="eco-card" href="https://danny4897.github.io/MonadicSharp/playground.html" target="_blank" rel="noopener">
+    <div class="eco-card-header" style="background:#4f46e5">Interactive playground</div>
+    <div class="eco-card-body"><strong>Change the inputs, follow the result</strong><p>Run a guided HTTP scenario and see which steps run, where the pipeline stops, and how the outcome maps back to HTTP.</p></div>
+  </a>
+  <a class="eco-card" href="https://danny4897.github.io/MonadicSharp/ask.html" target="_blank" rel="noopener">
+    <div class="eco-card-header" style="background:#2563eb">Source-backed FAQ</div>
+    <div class="eco-card-body"><strong>Search documented answers</strong><p>Browse a static collection of answers with links to the source documentation. This is not a live chatbot or a live Context7 query.</p></div>
+  </a>
 </div>
 
 ## Before vs After
@@ -84,8 +115,7 @@ public User CreateUser(string name, string email)
 
     return _db.Save(new User(name, email));
 }
-// Every caller needs try/catch.
-// Errors are invisible in the signature.
+// A caller that handles these exceptions needs to know what can be thrown.
 ```
 
 </div>
@@ -98,10 +128,10 @@ public Result<User> CreateUser(string name, string email) =>
         .Bind(_ => ValidateEmail(email))
         .Bind(_ => CheckEmailNotTaken(email))
         .Map(_ => new User(name, email))
-        .Bind(user => _db.Users.AddAsync(user));
+        .Bind(SaveUser); // SaveUser returns Result<User>
 
 // The signature tells the truth.
-// Errors propagate automatically — no try/catch.
+// Expected failures propagate as Result values.
 // Compose at the controller with Match:
 return result.Match(
     onSuccess: user  => Ok(user),
