@@ -148,6 +148,12 @@ public readonly struct Result<T> : IEquatable<Result<T>>
     public Option<T> ToOption() =>
         _isSuccess ? Option<T>.Some(_value!) : Option<T>.None;
 
+#if NET11_0_OR_GREATER
+    /// <summary>Creates a closed case view for exhaustive switch expressions.</summary>
+    public ResultCase<T> ToCases() =>
+        _isSuccess ? new ResultCase<T>.Success(_value!) : new ResultCase<T>.Failure(_error);
+#endif
+
     public bool Equals(Result<T> other) =>
         _isSuccess == other._isSuccess &&
         (_isSuccess ? EqualityComparer<T>.Default.Equals(_value, other._value) : _error!.Equals(other._error));

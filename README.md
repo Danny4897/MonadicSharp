@@ -4,7 +4,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/MonadicSharp.svg)](https://www.nuget.org/packages/MonadicSharp/)
 [![CI](https://github.com/Danny4897/MonadicSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/Danny4897/MonadicSharp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8.0-purple.svg)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-8%20%7C%2010%20%7C%2011-purple.svg)](https://dotnet.microsoft.com/)
 [![dev.to article](https://img.shields.io/badge/dev.to-article-black.svg)](https://dev.to/daniele_frau/railway-oriented-programming-in-c-without-languageext-4noe)
 
 Railway-Oriented Programming for C#. Replace exception-driven control flow with composable, explicit error handling — without LanguageExt.
@@ -12,6 +12,24 @@ Railway-Oriented Programming for C#. Replace exception-driven control flow with 
 ```bash
 dotnet add package MonadicSharp
 ```
+
+The core package targets `net8.0`, `net10.0`, and `net11.0`. Use the .NET 11 SDK to build and install all three runtimes to run the full test suite. The common API is available on all targets. EF Core 8 is used on .NET 8 and EF Core 10 on .NET 10, and EF Core 11 on .NET 11. The templates and companion packages are versioned separately.
+
+### Exhaustive C# 15 matching (.NET 11)
+
+Use `ToCases()` when you want a `switch` expression with compile-time coverage of each case instead of callback-based `Match`:
+
+```csharp
+var result = Result.Success(42);
+var message = result.ToCases() switch
+{
+    ResultCase<int>.Success { Value: var value } => $"Found {value}",
+    ResultCase<int>.Failure { Error: var error } => error?.Message ?? "No error details"
+};
+```
+
+`ResultCase<T>` is a closed hierarchy. `OptionCase<T>` is a native union for `Some` and `None`. `EitherCase<TLeft, TRight>` is a native union with named `Left` and `Right` wrappers, so both sides remain distinct even for `Either<int, int>`. Both union adapters always set a case. In a `switch` expression over a union, include a `null` arm for the default (uninitialized) union, distinct from `OptionCase<T>.None`. Creating a case can allocate; `None` reuses a single instance. Use the existing value types and `Match`, `Bind`, or `Map` where no conversion is needed.
+
 
 ---
 
@@ -133,6 +151,18 @@ public async Task<Result<OrderDto>> PlaceOrderAsync(PlaceOrderRequest request)
         .Map(order  => new OrderDto(order));
 }
 ```
+
+At an I/O boundary, pass the caller's token to keep cooperative cancellation
+distinct from a functional failure:
+
+```csharp
+var result = await Try.ExecuteAsync(
+    ct => httpClient.GetStringAsync(uri, ct),
+    cancellationToken);
+```
+
+This overload returns a failure for ordinary exceptions. If the caller cancels
+and the operation observes cancellation, the returned task is canceled.
 
 ---
 

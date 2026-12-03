@@ -8,7 +8,12 @@ on:
 
 jobs:
   build-and-test:
+    name: Test (${{ matrix.framework }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [net8.0, net10.0, net11.0]
 
     steps:
       - uses: actions/checkout@v4
@@ -16,20 +21,23 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: |
+            8.0.x
+            10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore tests/MonadicSharp.Tests/MonadicSharp.Tests.csproj
 
       - name: Build
-        run: dotnet build tests/MonadicSharp.Tests/MonadicSharp.Tests.csproj --configuration Release --no-restore
+        run: dotnet build tests/MonadicSharp.Tests/MonadicSharp.Tests.csproj --configuration Release --framework ${{ matrix.framework }} --no-restore -p:GeneratePackageOnBuild=false
 
       - name: Test
-        run: dotnet test tests/MonadicSharp.Tests/MonadicSharp.Tests.csproj --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test tests/MonadicSharp.Tests/MonadicSharp.Tests.csproj --configuration Release --framework ${{ matrix.framework }} --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-results
+          name: test-results-${{ matrix.framework }}
           path: '**/TestResults/*.trx'
