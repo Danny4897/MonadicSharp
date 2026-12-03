@@ -13,6 +13,19 @@ Railway-Oriented Programming for C#. Replace exception-driven control flow with 
 dotnet add package MonadicSharp
 ```
 
+
+## What's new in 1.6.0
+
+[GitHub release](https://github.com/Danny4897/MonadicSharp/releases/tag/v1.6.0) · [NuGet package](https://www.nuget.org/packages/MonadicSharp/1.6.0) · [Changelog](CHANGELOG.md#160---2026-12-02)
+
+| | Before | In 1.6.0 |
+| --- | --- | --- |
+| Target frameworks | No dedicated .NET 11 target. | The core package targets `net8.0`, `net10.0`, and `net11.0`. EF Core dependencies follow the target framework. |
+| Pattern matching | Handle cases through the existing `Match` API. | On .NET 11 with C# 15, opt into an exhaustive `switch` via `ToCases()`: a closed hierarchy for `Result<T>`, and native unions for `Option<T>` and `Either<TLeft, TRight>`. |
+| Async cancellation | The existing `Try.ExecuteAsync` overloads wrap callback exceptions as failures. | The new overload accepts and forwards the caller's `CancellationToken`. Caller-requested cancellation propagates as cancellation; other callback exceptions become failed results. |
+
+Existing `Match`, `Map`, `Bind`, and `Try.ExecuteAsync` calls continue to work as before. You don't need to retarget an existing .NET 8 or .NET 10 app or rewrite a pipeline to use 1.6.0. Use the existing value types and APIs for portable code; opt into the adapters only where a .NET 11 switch makes the branches clearer.
+
 The core package targets `net8.0`, `net10.0`, and `net11.0`. Use the .NET 11 SDK to build and install all three runtimes to run the full test suite. The common API is available on all targets. EF Core 8 is used on .NET 8 and EF Core 10 on .NET 10, and EF Core 11 on .NET 11. The templates and companion packages are versioned separately.
 
 ### Exhaustive C# 15 matching (.NET 11)
