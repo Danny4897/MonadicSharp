@@ -1,0 +1,21 @@
+// isBlank is a generic Unicode string primitive supplied by the .NET host.
+// This file owns all the stock rules and their short-circuit order.
+union StockError { Invalid, NotFound, Conflict };
+
+let validate = func(String sku) => func(Int quantity) =>
+    if isBlank sku then Err<String>(Invalid)
+    else if quantity <= 0 then Err<String>(Invalid)
+    else Ok<StockError>(sku);
+
+let findStock = func(String sku) =>
+    if sku == "MS-42" then Ok<StockError>(5)
+    else Err<Int>(NotFound);
+
+let checkStock = func(Int quantity) => func(Int available) =>
+    if quantity > available then Err<Int>(Conflict)
+    else Ok<StockError>(available);
+
+let check = func(String sku) => func(Int quantity) =>
+    validate sku quantity andThen findStock andThen (checkStock quantity);
+
+check

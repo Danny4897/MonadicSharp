@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup Condition="'$(EnableKlexir)' == 'true'">
+    <KlexirLangProject>$(MSBuildThisFileDirectory)../../.klexir/Klexir.Lang/src/Klexir.Lang/Klexir.Lang.csproj</KlexirLangProject>
+    <KlexirRuntimeProject>$(MSBuildThisFileDirectory)../../.klexir/Klexir.Runtime/src/Klexir.Runtime/Klexir.Runtime.csproj</KlexirRuntimeProject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(EnableKlexir)' == 'true'">
+    <ProjectReference Include="$(KlexirLangProject)" Condition="Exists('$(KlexirLangProject)') And Exists('$(KlexirRuntimeProject)')" />
+    <EmbeddedResource Include="StockCheck.klx" LogicalName="StockComparison.StockCheck.klx" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EnableKlexir)' != 'true'">
+    <Compile Remove="KlexirStockCheck.cs" />
+  </ItemGroup>
+  <Target Name="RequireKlexirBootstrap" BeforeTargets="PrepareForBuild"
+          Condition="'$(EnableKlexir)' == 'true' And (!Exists('$(KlexirLangProject)') Or !Exists('$(KlexirRuntimeProject)'))">
+    <Error Text="Klexir sources are missing. Run sh scripts/bootstrap-klexir.sh from the sample (Git Bash on Windows)." />
+  </Target>
+</Project>
