@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   title: 'MonadicSharp',
-  description: 'Railway-Oriented Programming for C# — composable, explicit error handling without exceptions.',
+  description: 'Railway-Oriented Programming for C# with composable, explicit error handling.',
   base: '/MonadicSharp/',
   cleanUrls: true,
   ignoreDeadLinks: true,
@@ -28,6 +28,8 @@ export default defineConfig({
           { text: 'Async Pipelines', link: '/pipelines' },
           { text: 'Why MonadicSharp', link: '/why' },
           { text: 'Try it ▶', link: '/try-it' },
+          { text: 'Interactive playground', link: 'https://danny4897.github.io/MonadicSharp/playground.html' },
+          { text: 'Source-backed FAQ', link: 'https://danny4897.github.io/MonadicSharp/ask.html' },
         ],
         activeMatch: '^/(getting-started|pipelines|why|try-it)'
       },
@@ -67,10 +69,11 @@ export default defineConfig({
         activeMatch: '^/(framework|ai|recovery|azure|di|leaf|opencode|agentscope)/'
       },
       {
-        text: 'v1.5',
+        text: 'v1.6.0',
         items: [
+          { text: 'Release notes', link: 'https://github.com/Danny4897/MonadicSharp/releases/tag/v1.6.0' },
           { text: 'Changelog',    link: 'https://github.com/Danny4897/MonadicSharp/blob/main/CHANGELOG.md' },
-          { text: 'NuGet',        link: 'https://www.nuget.org/packages/MonadicSharp/' },
+          { text: 'NuGet 1.6.0',   link: 'https://www.nuget.org/packages/MonadicSharp/1.6.0' },
           { text: 'Contributing', link: 'https://github.com/Danny4897/MonadicSharp/blob/main/CONTRIBUTING.md' },
         ]
       }
