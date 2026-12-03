@@ -102,6 +102,13 @@ public readonly struct Option<T> : IEquatable<Option<T>>
             onNone();
     }
 
+#if NET11_0_OR_GREATER
+    /// <summary>Creates a native union view for exhaustive switch expressions.</summary>
+    public OptionCase<T> ToCases() => _hasValue
+        ? (OptionCase<T>)new OptionCase<T>.Some(_value!)
+        : OptionCase<T>.None.Instance;
+#endif
+
     public bool Equals(Option<T> other) =>
         _hasValue == other._hasValue &&
         (!_hasValue || EqualityComparer<T>.Default.Equals(_value, other._value));

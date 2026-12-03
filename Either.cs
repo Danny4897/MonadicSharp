@@ -28,6 +28,13 @@ public readonly struct Either<TLeft, TRight>
 
     public static Either<TLeft, TRight> FromLeft(TLeft value) => new(value);
     public static Either<TLeft, TRight> FromRight(TRight value) => new(value);
+#if NET11_0_OR_GREATER
+    /// <summary>Creates a native union view for exhaustive switch expressions.</summary>
+    public EitherCase<TLeft, TRight> ToCases() => _isLeft
+        ? (EitherCase<TLeft, TRight>)new EitherCase<TLeft, TRight>.Left(_left)
+        : new EitherCase<TLeft, TRight>.Right(_right);
+#endif
+
     // Pattern matching
     public TResult Match<TResult>(Func<TLeft, TResult> onLeft, Func<TRight, TResult> onRight)
     {

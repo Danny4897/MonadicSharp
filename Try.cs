@@ -27,6 +27,32 @@ public static class Try
         }
     }
 
+    /// <summary>
+    /// Runs an asynchronous operation, preserving caller cancellation while
+    /// wrapping other exceptions as a failed result.
+    /// </summary>
+    public static async Task<Result<T>> ExecuteAsync<T>(
+        Func<CancellationToken, Task<T>> func,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(func);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        try
+        {
+            var value = await func(cancellationToken).ConfigureAwait(false);
+            return Result<T>.Success(value);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return Result<T>.Failure(Error.FromException(ex));
+        }
+    }
+
     // Versioni con parametri
     public static Result<TResult> Execute<T, TResult>(T input, Func<T, TResult> func)
     {

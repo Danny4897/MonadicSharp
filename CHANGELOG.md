@@ -6,6 +6,20 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+## [1.6.0] - 2026-12-02
+
+### Added
+- Build and test the core package on .NET 8, 10, and 11.
+- Add opt-in exhaustive C# 15 matching for `Result<T>` (closed hierarchy) and `Option<T>` and `Either<L, R>` (native unions) on .NET 11.
+
+- Add a cancellation-aware Try.ExecuteAsync overload without changing the existing overloads.
+
+### Fixed
+- Exclude the standalone sample sources from the package build to avoid duplicate example types.
+- Use the runtime-provided System.Text.Json and use current EF Core servicing versions for each target.
+
 ## [1.4.0] - 2026-02-23
 
 ### Added
