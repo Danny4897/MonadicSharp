@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/StockComparison.Api/StockComparison.Api.csproj" />
+  <Project Path="tests/StockComparison.Tests/StockComparison.Tests.csproj" />
+</Solution>
